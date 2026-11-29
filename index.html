@@ -169,55 +169,118 @@ sections.forEach(s=>activeObserver.observe(s));
 </script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js';
-import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/controls/OrbitControls.js';
+
 const host = document.getElementById('scaffold-viewer');
 if (host) {
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
-  camera.position.set(7.8, 6.4, 9.5);
-  const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.setSize(host.clientWidth, host.clientHeight);
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.25;
-  host.appendChild(renderer.domElement);
-  scene.add(new THREE.AmbientLight(0x9bc9d8, 1.5));
-  const key = new THREE.DirectionalLight(0xcafaff, 3.2); key.position.set(5,8,7); scene.add(key);
-  const cyan = new THREE.PointLight(0x16cde8, 24, 18); cyan.position.set(-5,1,4); scene.add(cyan);
-  const blue = new THREE.PointLight(0x397bff, 18, 16); blue.position.set(3,-4,-5); scene.add(blue);
-  const scaffold = new THREE.Group(); scene.add(scaffold);
-  const material = new THREE.MeshStandardMaterial({color:0x9fd5dc, metalness:.38, roughness:.29, emissive:0x07313c, emissiveIntensity:.24});
-  const jointMat = new THREE.MeshStandardMaterial({color:0x55c7d5, metalness:.3, roughness:.3, emissive:0x06414c, emissiveIntensity:.35});
-  const positions=[]; const n=4; const spacing=1.12;
-  for(let x=0;x<n;x++) for(let y=0;y<n;y++) for(let z=0;z<n;z++) {
-    positions.push(new THREE.Vector3((x-1.5)*spacing,(y-1.5)*spacing,(z-1.5)*spacing));
-  }
-  function beam(a,b,r) {
-    const d=new THREE.Vector3().subVectors(b,a); const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r*.78,r,d.length(),8,1),material);
-    mesh.position.copy(a).add(b).multiplyScalar(.5); mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()); scaffold.add(mesh);
-  }
-  const index=(x,y,z)=>x*n*n+y*n+z;
-  for(let x=0;x<n;x++) for(let y=0;y<n;y++) for(let z=0;z<n;z++) {
-    const here=positions[index(x,y,z)];
-    const node=new THREE.Mesh(new THREE.IcosahedronGeometry(.105,1),jointMat); node.position.copy(here); scaffold.add(node);
-    [[1,0,0],[0,1,0],[0,0,1],[1,1,0],[0,1,1],[1,0,1]].forEach(([dx,dy,dz],k)=>{
-      const X=x+dx,Y=y+dy,Z=z+dz;
-      if(X<n&&Y<n&&Z<n && (k<3 || ((x+y+z+k)%3!==0))) beam(here,positions[index(X,Y,Z)], k<3?.072:.047);
+  try {
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+    camera.position.set(7.8, 6.4, 9.5);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setClearColor(0x000000, 0);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.25;
+    host.appendChild(renderer.domElement);
+
+    scene.add(new THREE.AmbientLight(0xb9dce7, 2.0));
+    const key = new THREE.DirectionalLight(0xe4fbff, 3.5);
+    key.position.set(5, 8, 7); scene.add(key);
+    const cyan = new THREE.PointLight(0x16cde8, 35, 22);
+    cyan.position.set(-5, 1, 4); scene.add(cyan);
+    const blue = new THREE.PointLight(0x397bff, 25, 20);
+    blue.position.set(3, -4, -5); scene.add(blue);
+
+    const scaffold = new THREE.Group();
+    scene.add(scaffold);
+    const material = new THREE.MeshStandardMaterial({
+      color: 0xb7e0e4, metalness: 0.22, roughness: 0.38,
+      emissive: 0x07313c, emissiveIntensity: 0.18
     });
+    const jointMat = new THREE.MeshStandardMaterial({
+      color: 0x65d5df, metalness: 0.18, roughness: 0.34,
+      emissive: 0x06414c, emissiveIntensity: 0.25
+    });
+
+    // Procedural interconnected porous lattice: nodes + struts.
+    const n = 4, spacing = 1.12, positions = [];
+    for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) for (let z = 0; z < n; z++) {
+      positions.push(new THREE.Vector3((x - 1.5) * spacing, (y - 1.5) * spacing, (z - 1.5) * spacing));
+    }
+    const index = (x, y, z) => x * n * n + y * n + z;
+    const up = new THREE.Vector3(0, 1, 0);
+    function beam(a, b, r) {
+      const d = new THREE.Vector3().subVectors(b, a);
+      const len = d.length();
+      if (len < 0.001) return;
+      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.82, r, len, 9, 1), material);
+      mesh.position.copy(a).add(b).multiplyScalar(0.5);
+      mesh.quaternion.setFromUnitVectors(up, d.normalize());
+      scaffold.add(mesh);
+    }
+    for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) for (let z = 0; z < n; z++) {
+      const here = positions[index(x, y, z)];
+      const node = new THREE.Mesh(new THREE.IcosahedronGeometry(0.13, 1), jointMat);
+      node.position.copy(here); scaffold.add(node);
+      [[1,0,0],[0,1,0],[0,0,1],[1,1,0],[0,1,1],[1,0,1]].forEach(([dx,dy,dz], k) => {
+        const X=x+dx, Y=y+dy, Z=z+dz;
+        if (X<n && Y<n && Z<n && (k<3 || ((x+y+z+k)%3!==0))) {
+          beam(here, positions[index(X,Y,Z)], k<3 ? 0.075 : 0.05);
+        }
+      });
+    }
+
+    // Center and scale the model consistently.
+    const box = new THREE.Box3().setFromObject(scaffold);
+    const size = box.getSize(new THREE.Vector3());
+    const maxDim = Math.max(size.x, size.y, size.z);
+    scaffold.scale.setScalar(5.6 / maxDim);
+
+    // Pointer controls: drag to rotate; wheel/pinch-compatible wheel to zoom.
+    let dragging = false, lastX = 0, lastY = 0;
+    let autoRotate = true;
+    host.style.touchAction = 'none';
+    renderer.domElement.style.cursor = 'grab';
+    renderer.domElement.addEventListener('pointerdown', e => {
+      dragging = true; autoRotate = false; lastX = e.clientX; lastY = e.clientY;
+      renderer.domElement.setPointerCapture(e.pointerId);
+      renderer.domElement.style.cursor = 'grabbing';
+    });
+    renderer.domElement.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      scaffold.rotation.y += dx * 0.008;
+      scaffold.rotation.x += dy * 0.008;
+      lastX = e.clientX; lastY = e.clientY;
+    });
+    const stopDrag = () => { dragging = false; renderer.domElement.style.cursor = 'grab'; };
+    renderer.domElement.addEventListener('pointerup', stopDrag);
+    renderer.domElement.addEventListener('pointercancel', stopDrag);
+    renderer.domElement.addEventListener('wheel', e => {
+      e.preventDefault();
+      camera.position.z = THREE.MathUtils.clamp(camera.position.z + e.deltaY * 0.008, 6.5, 15);
+    }, { passive: false });
+
+    function resize() {
+      const w = Math.max(host.clientWidth, 1), h = Math.max(host.clientHeight, 1);
+      camera.aspect = w / h; camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    }
+    const ro = new ResizeObserver(resize);
+    ro.observe(host); resize();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (autoRotate && !dragging) scaffold.rotation.y += 0.0022;
+      renderer.render(scene, camera);
+    }
+    animate();
+  } catch (err) {
+    console.error('3D scaffold viewer failed to initialise:', err);
+    host.innerHTML = '<div style="padding:24px;color:#ffb4b4;font:13px Inter,sans-serif">3D viewer could not initialise. Open the browser console for details.</div>';
   }
-  // Irregular trabecular struts add a more natural, porous-bone character.
-  for(let i=0;i<18;i++) {
-    const a=positions[Math.floor(Math.random()*positions.length)], b=positions[Math.floor(Math.random()*positions.length)];
-    if(a.distanceTo(b)>1.1 && a.distanceTo(b)<3.0 && Math.random()>.48) beam(a,b,.035);
-  }
-  const controls=new OrbitControls(camera,renderer.domElement);
-  controls.enableDamping=true; controls.dampingFactor=.055; controls.autoRotate=true; controls.autoRotateSpeed=.65;
-  controls.minDistance=5; controls.maxDistance=17; controls.target.set(0,0,0);
-  const resize=new ResizeObserver(()=>{const w=host.clientWidth,h=host.clientHeight; if(w&&h){camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);}}); resize.observe(host);
-  const clock=new THREE.Clock();
-  function animate(){requestAnimationFrame(animate);controls.update();scaffold.rotation.y += Math.sin(clock.getElapsedTime()*.18)*.00045;renderer.render(scene,camera);}
-  animate();
 }
 </script>
 </body>
