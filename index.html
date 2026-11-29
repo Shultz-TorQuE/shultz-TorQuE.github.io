@@ -176,6 +176,7 @@ if (host) {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
     camera.position.set(7.8, 6.4, 9.5);
+    camera.lookAt(0, 0, 0); // Aim the camera at the scaffold's origin.
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));

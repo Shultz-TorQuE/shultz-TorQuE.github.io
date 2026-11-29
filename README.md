@@ -1,16 +1,11 @@
-# Srinath Komanduri Website — Version 4
+# Srinath Komanduri Website — Version 5
 
-This version removes the `OrbitControls` dependency that caused the browser error:
-`Failed to resolve module specifier "three"`.
-
-The viewer imports only the Three.js module from jsDelivr and implements pointer-drag rotation and wheel zoom directly. It renders a conceptual procedural porous lattice; it is not the user's actual CAD model.
+Fixes the invisible scaffold in Version 4 by explicitly aiming the Three.js camera at the model origin with `camera.lookAt(0, 0, 0)`.
 
 ## Deploy
-1. Open the GitHub repository.
-2. Add file → Upload files.
-3. Upload this `index.html` to the repository root, replacing the old file.
-4. Commit to `main`.
-5. Wait for GitHub Pages deployment to complete.
-6. Open the site and hard-refresh with Ctrl+Shift+R.
+1. Upload this `index.html` to the root of the GitHub Pages repository, replacing the existing file.
+2. Commit to `main`.
+3. Wait for the Pages workflow to finish.
+4. Hard refresh the live site with Ctrl+Shift+R.
 
-An internet connection is required to load Three.js from the CDN.
+This viewer displays a conceptual procedural lattice, not the user's actual CAD geometry.
