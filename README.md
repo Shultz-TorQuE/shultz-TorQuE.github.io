@@ -4,7 +4,7 @@ A responsive static website starter for GitHub Pages.
 
 ## What's included
 - `index.html` — responsive homepage and navigation
-- `assets/hero-scaffold.png` — conceptual scientific hero visual
+- Interactive procedural 3D porous scaffold viewer (Three.js, loaded from jsDelivr CDN)
 - `README.md` — this deployment guide
 
 ## Step 1 — Create a GitHub account
@@ -67,3 +67,6 @@ Edit `index.html` or replace assets in the repository, then commit the changes. 
 
 ## Costs
 GitHub Pages hosting is free for eligible public repositories on GitHub Free. A custom domain is optional and must be purchased separately. Domain renewal fees still apply.
+
+## Interactive 3D viewer
+The homepage creates a conceptual porous trabecular scaffold in Three.js. Visitors can drag to rotate and scroll/pinch to zoom. This is an illustrative geometry, not a reconstruction of the user’s experimental scaffold or measured pore architecture.

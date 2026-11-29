@@ -32,7 +32,7 @@ h1{font:600 clamp(48px,6vw,78px)/.98 "Space Grotesk";letter-spacing:-.055em;marg
 .actions{display:flex;gap:13px;flex-wrap:wrap;margin-top:28px}.btn.primary{background:linear-gradient(110deg,#20d4e5,#69e7df);color:#04131e;border:0;padding:14px 19px}.btn.primary:hover{transform:translateY(-2px);box-shadow:0 9px 28px rgba(32,212,229,.24)}.btn.secondary{padding:13px 18px}
 .hero-art{position:relative;min-height:490px;display:grid;place-items:center}
 .hero-art:before{content:"";position:absolute;width:85%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(32,212,229,.17),rgba(12,85,117,.08) 42%,transparent 70%);filter:blur(12px);animation:pulse 6s ease-in-out infinite}
-.hero-art img{width:115%;max-width:720px;position:relative;z-index:1;mix-blend-mode:screen;mask-image:radial-gradient(ellipse 70% 68% at 54% 52%,#000 50%,transparent 100%);animation:float 8s ease-in-out infinite;filter:saturate(.9) contrast(1.05)}
+.scaffold-viewer{position:relative;z-index:1;width:100%;height:490px;cursor:grab;touch-action:pan-y;outline:none}.scaffold-viewer:active{cursor:grabbing}.scaffold-viewer canvas{display:block;width:100%;height:100%}.viewer-hint{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);z-index:3;color:#a9c4d2;font:10px "IBM Plex Mono";letter-spacing:.05em;white-space:nowrap;background:rgba(7,17,31,.65);padding:7px 10px;border:1px solid rgba(32,212,229,.2);border-radius:20px}
 .orbit{position:absolute;border:1px solid rgba(32,212,229,.23);border-radius:50%;width:78%;aspect-ratio:1;animation:spin 32s linear infinite}.orbit:after{content:"";position:absolute;width:8px;height:8px;background:var(--cyan);border-radius:50%;top:13%;left:17%;box-shadow:0 0 18px var(--cyan)}
 .science-note{position:absolute;z-index:2;right:-5px;top:18%;width:174px;padding:14px;border:1px solid rgba(32,212,229,.48);border-radius:10px;background:rgba(7,17,31,.82);backdrop-filter:blur(12px);box-shadow:0 12px 40px rgba(0,0,0,.2)}
 .science-note b{font:600 12px "Space Grotesk";display:block;margin-bottom:8px}.science-note span{display:block;color:var(--muted);font-size:10px;padding:3px 0}.science-note span:before{content:"•";color:var(--cyan);padding-right:7px}
@@ -63,7 +63,7 @@ footer{padding:38px 0 48px;border-top:1px solid var(--line);color:var(--muted);f
 @keyframes pulse{0%,100%{opacity:.55;transform:scale(.94)}50%{opacity:1;transform:scale(1.05)}}
 @keyframes spin{to{transform:rotate(360deg)}}@keyframes drift{0%,100%{transform:translate(0,0);opacity:.35}50%{transform:translate(12px,-20px);opacity:1}}
 @media(max-width:1000px){.navlinks{gap:12px}.navlinks a{font-size:11px}.hero{min-height:590px}.science-note{right:-10px}.credentials{grid-template-columns:repeat(2,1fr)}.credential:nth-child(2){border:0}}
-@media(max-width:760px){.wrap{width:min(100% - 34px,var(--max))}header{height:72px}.wordmark strong{font-size:14px}.wordmark small{font-size:8px}.menu-toggle{display:block}.navlinks{display:none;position:absolute;top:71px;left:0;right:0;background:rgba(7,17,31,.98);padding:18px 24px 24px;border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch}.navlinks.open{display:flex}.navlinks a{font-size:14px;padding:7px 0}.contact-link{justify-content:center}.hero{grid-template-columns:1fr;padding:60px 0 28px;gap:0}.hero-copy{max-width:100%}h1{font-size:clamp(48px,13vw,68px)}.hero-art{min-height:340px;margin-top:-8px}.hero-art img{width:110%}.science-note{right:0;top:9%;width:145px}.caption-note{bottom:5%;right:0}.pillars{grid-template-columns:1fr;gap:12px}.pillar{min-height:105px}.credentials{margin-bottom:65px}.cards,.vision-grid{grid-template-columns:1fr}.about-grid{grid-template-columns:1fr;gap:22px}section.content-section{padding:64px 0}}
+@media(max-width:760px){.wrap{width:min(100% - 34px,var(--max))}header{height:72px}.wordmark strong{font-size:14px}.wordmark small{font-size:8px}.menu-toggle{display:block}.navlinks{display:none;position:absolute;top:71px;left:0;right:0;background:rgba(7,17,31,.98);padding:18px 24px 24px;border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch}.navlinks.open{display:flex}.navlinks a{font-size:14px;padding:7px 0}.contact-link{justify-content:center}.hero{grid-template-columns:1fr;padding:60px 0 28px;gap:0}.hero-copy{max-width:100%}h1{font-size:clamp(48px,13vw,68px)}.hero-art{min-height:340px;margin-top:-8px}.scaffold-viewer{height:340px}.science-note{right:0;top:9%;width:145px}.caption-note{bottom:5%;right:0}.pillars{grid-template-columns:1fr;gap:12px}.pillar{min-height:105px}.credentials{margin-bottom:65px}.cards,.vision-grid{grid-template-columns:1fr}.about-grid{grid-template-columns:1fr;gap:22px}section.content-section{padding:64px 0}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
 </style>
 </head>
@@ -94,7 +94,8 @@ footer{padding:38px 0 48px;border-top:1px solid var(--line);color:var(--muted);f
       </div>
       <div class="hero-art" aria-label="Conceptual scientific illustration of a porous biomaterial scaffold">
         <div class="orbit"></div><span class="particle p1"></span><span class="particle p2"></span><span class="particle p3"></span>
-        <img src="assets/hero-scaffold.png" alt="Conceptual 3D visualisation of a porous biomaterial scaffold with cell-like structures">
+        <div id="scaffold-viewer" class="scaffold-viewer" role="img" aria-label="Interactive 3D conceptual model of a porous trabecular bone scaffold. Drag to rotate and scroll to zoom."></div>
+        <div class="viewer-hint">DRAG TO ROTATE · SCROLL TO ZOOM</div>
         <div class="science-note"><b>RESEARCH FOCUS</b><span>Bioactive composites</span><span>Porous architecture</span><span>Material interfaces</span><span>Bone regeneration</span></div>
         <div class="caption-note">Scientific concept visualisation<br>Not experimental data</div>
       </div>
@@ -165,6 +166,59 @@ document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
 const sections=[...document.querySelectorAll('main section[id]')], navAnchors=[...document.querySelectorAll('.navlinks a[href^="#"]')];
 const activeObserver=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){navAnchors.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));}}),{rootMargin:'-35% 0px -55% 0px'});
 sections.forEach(s=>activeObserver.observe(s));
+</script>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js';
+import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/controls/OrbitControls.js';
+const host = document.getElementById('scaffold-viewer');
+if (host) {
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+  camera.position.set(7.8, 6.4, 9.5);
+  const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(host.clientWidth, host.clientHeight);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.25;
+  host.appendChild(renderer.domElement);
+  scene.add(new THREE.AmbientLight(0x9bc9d8, 1.5));
+  const key = new THREE.DirectionalLight(0xcafaff, 3.2); key.position.set(5,8,7); scene.add(key);
+  const cyan = new THREE.PointLight(0x16cde8, 24, 18); cyan.position.set(-5,1,4); scene.add(cyan);
+  const blue = new THREE.PointLight(0x397bff, 18, 16); blue.position.set(3,-4,-5); scene.add(blue);
+  const scaffold = new THREE.Group(); scene.add(scaffold);
+  const material = new THREE.MeshStandardMaterial({color:0x9fd5dc, metalness:.38, roughness:.29, emissive:0x07313c, emissiveIntensity:.24});
+  const jointMat = new THREE.MeshStandardMaterial({color:0x55c7d5, metalness:.3, roughness:.3, emissive:0x06414c, emissiveIntensity:.35});
+  const positions=[]; const n=4; const spacing=1.12;
+  for(let x=0;x<n;x++) for(let y=0;y<n;y++) for(let z=0;z<n;z++) {
+    positions.push(new THREE.Vector3((x-1.5)*spacing,(y-1.5)*spacing,(z-1.5)*spacing));
+  }
+  function beam(a,b,r) {
+    const d=new THREE.Vector3().subVectors(b,a); const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r*.78,r,d.length(),8,1),material);
+    mesh.position.copy(a).add(b).multiplyScalar(.5); mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()); scaffold.add(mesh);
+  }
+  const index=(x,y,z)=>x*n*n+y*n+z;
+  for(let x=0;x<n;x++) for(let y=0;y<n;y++) for(let z=0;z<n;z++) {
+    const here=positions[index(x,y,z)];
+    const node=new THREE.Mesh(new THREE.IcosahedronGeometry(.105,1),jointMat); node.position.copy(here); scaffold.add(node);
+    [[1,0,0],[0,1,0],[0,0,1],[1,1,0],[0,1,1],[1,0,1]].forEach(([dx,dy,dz],k)=>{
+      const X=x+dx,Y=y+dy,Z=z+dz;
+      if(X<n&&Y<n&&Z<n && (k<3 || ((x+y+z+k)%3!==0))) beam(here,positions[index(X,Y,Z)], k<3?.072:.047);
+    });
+  }
+  // Irregular trabecular struts add a more natural, porous-bone character.
+  for(let i=0;i<18;i++) {
+    const a=positions[Math.floor(Math.random()*positions.length)], b=positions[Math.floor(Math.random()*positions.length)];
+    if(a.distanceTo(b)>1.1 && a.distanceTo(b)<3.0 && Math.random()>.48) beam(a,b,.035);
+  }
+  const controls=new OrbitControls(camera,renderer.domElement);
+  controls.enableDamping=true; controls.dampingFactor=.055; controls.autoRotate=true; controls.autoRotateSpeed=.65;
+  controls.minDistance=5; controls.maxDistance=17; controls.target.set(0,0,0);
+  const resize=new ResizeObserver(()=>{const w=host.clientWidth,h=host.clientHeight; if(w&&h){camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);}}); resize.observe(host);
+  const clock=new THREE.Clock();
+  function animate(){requestAnimationFrame(animate);controls.update();scaffold.rotation.y += Math.sin(clock.getElapsedTime()*.18)*.00045;renderer.render(scene,camera);}
+  animate();
+}
 </script>
 </body>
 </html>
